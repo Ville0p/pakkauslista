@@ -11,6 +11,7 @@ const TIEDOSTOT = [
   'app.js',
   'kopiot.js',
   'siivous.js',
+  'pdf.js',
   'fonts/carlito-400.woff2',
   'fonts/carlito-700.woff2',
   'manifest.json',

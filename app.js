@@ -3,6 +3,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js';
 import { kuukausisiivous } from './siivous.js';
 import { tietokanta, poistaKopio, kunListaPaattyy, siivoaVanhat, kelpaaId } from './kopiot.js';
+import { teePdf } from './pdf.js';
 
 // Sovellus ei muista listoja: listaan pääsee vain sen linkillä.
 // Ainoa poikkeus: tässä välilehdessä juuri aloitettu, vielä tyhjä lista säilyy uudelleenlatauksessa
@@ -225,6 +226,17 @@ function piirra() {
 
   if (pakatut.length) lista.append(pakatutOsio(pakatut));
 
+  if (kaikki.length) {
+    const lataa = document.createElement('button');
+    lataa.type = 'button';
+    lataa.className = 'lataa';
+    lataa.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+    lataa.setAttribute('aria-label', 'Lataa lista (PDF)');
+    lataa.title = 'Lataa lista (PDF)';
+    lataa.addEventListener('click', lataaPdf);
+    lista.append(lataa);
+  }
+
   // Lomakkeen kategoriavalitsin
   kohdeNappi.textContent = kohde ? kategoriat[kohde].nimi : 'Ei kategoriaa';
   kohdeNappi.hidden = !katLista.length;
@@ -373,6 +385,42 @@ function rivi(tid, t, kid, naytaKategoria) {
 
   li.append(nimi, poista);
   return li;
+}
+
+// --- Lista PDF-tiedostona ---
+// Koko lista staattisena: kategoriat järjestyksessä, jokaisella tavaralla ruutu (rasti = pakattu).
+
+async function lataaPdf() {
+  const nyt = new Date();
+  const kaksi = n => String(n).padStart(2, '0');
+  const pvm = `${nyt.getDate()}.${nyt.getMonth() + 1}.${nyt.getFullYear()}`;
+  const kaikki = Object.entries(tuotteet).filter(([, t]) => kelpaa(t)).sort(luotuJarjestys);
+  const tavarat = kid => kaikki.filter(([, t]) => kategoriaOf(t) === kid)
+    .map(([, t]) => ({ nimi: t.nimi, pakattu: !!t.pakattu }));
+  const katLista = jarjestetytKategoriat();
+  const ryhmat = katLista.map(([kid, k]) => ({ nimi: k.nimi, vari: variOf(kid)[1], tavarat: tavarat(kid) }));
+  ryhmat.push({ nimi: katLista.length ? 'Muut' : '', vari: null, tavarat: tavarat(null) });
+  const pakattu = kaikki.filter(([, t]) => t.pakattu).length;
+
+  const tiedosto = teePdf('Pakkauslista',
+    `${pvm} klo ${kaksi(nyt.getHours())}.${kaksi(nyt.getMinutes())}  ·  Pakattu ${pakattu} / ${kaikki.length}`,
+    ryhmat);
+  const nimi = `Pakkauslista ${pvm}.pdf`;
+
+  // Puhelimessa jakovalikko (tallennus, WhatsApp tms.), muuten tavallinen lataus.
+  const pdf = new File([tiedosto], nimi, { type: 'application/pdf' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [pdf] })) {
+    try { await navigator.share({ files: [pdf], title: nimi }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  const url = URL.createObjectURL(tiedosto);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = nimi;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
 // --- Vahvistus ---

@@ -305,6 +305,21 @@ li.pakattu .nimi::before { content: "✓"; background: var(--kt); }
 }
 .pakkaa-uudelleen:active { filter: brightness(0.95); }
 
+/* Lataa lista (PDF): pyöreä nappi listan lopussa oikeassa reunassa */
+.lataa {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 20px 12px 0 auto;
+  padding: 0;
+  color: var(--korostus);
+  background: #fff;
+  border: 2px solid #c9bfe6;
+  border-radius: 50%;
+}
+.lataa:active { background: var(--pohja); }
+
 /* --- Uusi tavara -lomake --- */
 #lomake {
   display: flex;
