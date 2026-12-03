@@ -572,7 +572,8 @@ lomake.addEventListener('submit', e => {
   e.preventDefault();
   if (!listaId) return;
   const nimi = kentta.value.trim().slice(0, 100);
-  if (!nimi) return;
+  // Tyhjällä kentällä +-nappi vie kursorin kenttään, jotta tavaran voi kirjoittaa.
+  if (!nimi) { kentta.value = ''; kentta.focus(); return; }
   kentta.value = '';
   const tid = 't' + heksa();
   const tuote = { nimi, pakattu: false, luotu: Date.now() };
