@@ -403,6 +403,8 @@ input:focus { outline: none; border-color: var(--korostus); }
   border: 0;
 }
 .vahvistus-napit { display: grid; gap: 10px; }
+.linkki-ohje { margin: 0 0 12px; font-size: 18px; color: var(--harmaa); }
+#linkki { width: 100%; margin-bottom: 12px; font-size: 16px; }
 #valinta-napit { display: grid; gap: 8px; margin-bottom: 4px; }
 #valinta-napit button {
   min-height: 52px;
