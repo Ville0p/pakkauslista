@@ -1,0 +1,416 @@
+/* Carlito (Calibrin kanssa mitoiltaan yhteensopiva, SIL OFL -lisenssi, ks. fonts/OFL.txt) */
+@font-face {
+  font-family: 'Carlito';
+  font-weight: 400;
+  font-display: swap;
+  src: url(fonts/carlito-400.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Carlito';
+  font-weight: 700;
+  font-display: swap;
+  src: url(fonts/carlito-700.woff2) format('woff2');
+}
+
+:root {
+  --ylapalkki: #e3dbf6;   /* haalea laventeli */
+  --korostus: #6550a8;    /* valkoisen tekstin kontrasti 6.6:1 */
+  --punainen: #b3261e;
+  --teksti: #1b1b1b;
+  --harmaa: #6b6b6b;
+  --raja: #e6e2ec;
+  --tausta: #fbfaf8;
+  --pohja: #f1eef5;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+/* Sovellus täyttää tarkalleen näkyvän alueen: lista vierii omana alueenaan (main) ja
+   Uusi tavara -kenttä on aina sen alla. --nakyva = näkyvän alueen korkeus (app.js). */
+html { height: 100%; overflow: hidden; }
+body {
+  margin: 0;
+  height: 100vh;
+  height: var(--nakyva, 100dvh);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: Carlito, Calibri, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 20px;
+  color: var(--teksti);
+  background: var(--tausta);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font: inherit; cursor: pointer; }
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--ylapalkki);
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px 16px;
+  min-height: 64px;
+}
+h1 { margin: 0; font-size: 24px; }
+
+#jaa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--korostus);
+  border: 0;
+  border-radius: 24px;
+}
+#jaa:active { filter: brightness(0.92); }
+
+/* Aloitussivu */
+#aloitus {
+  display: grid;
+  gap: 14px;
+  padding: 48px 24px;
+  text-align: center;
+}
+#aloitus p { margin: 0 0 12px; color: var(--harmaa); }
+#aloita-uusi, #uusi-lista {
+  min-height: 64px;
+  padding: 0 28px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--korostus);
+  border: 0;
+  border-radius: 14px;
+}
+#aloita-uusi:active, #uusi-lista:active { filter: brightness(0.92); }
+#versio { margin: 12px 0 0 !important; font-size: 13px; color: #9a9a9a !important; }
+#versio:empty { display: none; }
+
+#offline {
+  margin: 0;
+  padding: 10px 16px;
+  font-size: 16px;
+  color: #5d4300;
+  background: #fff4d6;
+  border-bottom: 1px solid #f0dca0;
+}
+
+.viesti {
+  margin: 0;
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--harmaa);
+}
+#paattynyt p { margin: 0 0 24px; }
+#paattynyt strong { color: var(--teksti); }
+
+#ilmoitus {
+  position: fixed;
+  left: 50%;
+  bottom: calc(100px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  padding: 12px 20px;
+  font-size: 17px;
+  color: #fff;
+  background: rgba(27, 27, 27, 0.92);
+  border-radius: 24px;
+}
+
+header, #offline, #lomake { flex: none; }
+main {
+  flex: 1;
+  min-height: 0;
+  padding: 0 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+ul { list-style: none; margin: 0; padding: 0; }
+
+/* --- Kategoriat: pastellivärinen kortti, otsikossa pakkaamatta olevien määrä --- */
+.osio {
+  margin: 12px 12px 0;
+  background: #fff;
+  border: 2px solid var(--kv);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ylarivi { display: flex; background: var(--kv); }
+.otsikko {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 14px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--teksti);
+  background: none;
+  border: 0;
+}
+.nuoli {
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--kt);
+  transition: transform 0.15s;
+}
+.otsikko[aria-expanded="false"] .nuoli { transform: rotate(-90deg); }
+.otsikkoteksti { min-width: 0; overflow-wrap: anywhere; }
+.laskuri {
+  flex: none;
+  margin-left: auto;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: #fff;
+  background: var(--kt);
+  border-radius: 17px;
+}
+.laskuri.valmis { color: var(--kt); background: #fff; }
+.muokkaa {
+  flex: none;
+  width: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--kt);
+  background: none;
+  border: 0;
+}
+.otsikko:active, .muokkaa:active { background: rgba(0, 0, 0, 0.05); }
+
+li { display: flex; border-top: 1px solid var(--raja); }
+.osio li:first-child { border-top: 0; }
+/* Tavarat ilman kategorioita (ei otsikkoa) */
+#lista > ul li { background: #fff; border-top: 0; border-bottom: 1px solid var(--raja); }
+
+.nimi {
+  flex: 1;
+  min-width: 0;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  overflow-wrap: anywhere;
+  /* Pitkä painallus avaa siirron: estetään tekstin valinta ja iOS:n ponnahdusvalikko. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.nimi::before {
+  content: "";
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--kt);
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 19px;
+}
+.teksti { min-width: 0; }
+li.pakattu .nimi { color: var(--harmaa); }
+li.pakattu .teksti { text-decoration: line-through; }
+li.pakattu .nimi::before { content: "✓"; background: var(--kt); }
+.merkki {
+  flex: none;
+  margin-left: auto;
+  max-width: 40%;
+  padding: 2px 10px;
+  font-size: 15px;
+  color: var(--teksti);
+  background: var(--kv);
+  border-radius: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.poista {
+  flex: none;
+  width: 56px;
+  font-size: 24px;
+  color: #9a9a9a;
+  background: none;
+  border: 0;
+}
+.nimi:active, .poista:active { background: var(--pohja); }
+
+.lisaa-tanne {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--kt);
+  background: none;
+  border: 0;
+  border-top: 1px dashed var(--kv);
+}
+.lisaa-tanne:active { background: var(--pohja); }
+
+.uusi-kategoria {
+  display: block;
+  width: calc(100% - 24px);
+  min-height: 60px;
+  margin: 12px 12px 0;
+  font-weight: 700;
+  color: var(--korostus);
+  background: none;
+  border: 2px dashed #c9bfe6;
+  border-radius: 16px;
+}
+.uusi-kategoria:active { background: var(--pohja); }
+
+.ohje { margin: 16px 20px 0; font-size: 18px; color: var(--harmaa); text-align: center; }
+
+/* Pakatut: harmaa osio listan lopussa */
+.osio.pakatut { --kv: #ecebef; --kt: #8a8794; margin-top: 24px; }
+.pakkaa-uudelleen {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--korostus);
+  background: var(--pohja);
+  border: 0;
+  border-top: 1px solid var(--raja);
+}
+.pakkaa-uudelleen:active { filter: brightness(0.95); }
+
+/* --- Uusi tavara -lomake --- */
+#lomake {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--pohja);
+  border-top: 1px solid var(--raja);
+}
+#kohde {
+  flex: 0 1 auto;
+  max-width: 34%;
+  min-height: 56px;
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--teksti);
+  background: var(--kv);
+  border: 2px solid var(--kt);
+  border-radius: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 14px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 2px solid var(--raja);
+  border-radius: 12px;
+}
+input:focus { outline: none; border-color: var(--korostus); }
+#lisaa {
+  flex: none;
+  width: 56px;
+  min-height: 56px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  background: var(--korostus);
+  border: 0;
+  border-radius: 12px;
+}
+#lisaa:active { filter: brightness(0.9); }
+
+/* Leveässä ikkunassa sovellus näytetään kapeana, keskitettynä sarakkeena. */
+@media (min-width: 640px) {
+  html { background: #e9e5ef; }
+  body {
+    max-width: 520px;
+    margin: 0 auto;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* --- Valintaikkunat --- */
+.ikkuna {
+  width: min(92vw, 420px);
+  max-height: 90dvh;
+  padding: 20px 16px 16px;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  color: var(--teksti);
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+.ikkuna::backdrop { background: rgba(0, 0, 0, 0.45); }
+.ikkuna h2 { margin: 0 0 12px; font-size: 20px; overflow-wrap: anywhere; }
+#kategorialomake { display: grid; gap: 10px; }
+.ensisijainen {
+  min-height: 52px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--korostus);
+  border: 0;
+  border-radius: 12px;
+}
+.vaarallinen {
+  min-height: 52px;
+  font-weight: 700;
+  color: var(--punainen);
+  background: #fff;
+  border: 2px solid var(--punainen);
+  border-radius: 12px;
+}
+.peru {
+  width: 100%;
+  min-height: 52px;
+  color: var(--harmaa);
+  background: none;
+  border: 0;
+}
+.vahvistus-napit { display: grid; gap: 10px; }
+#valinta-napit { display: grid; gap: 8px; margin-bottom: 4px; }
+#valinta-napit button {
+  min-height: 52px;
+  padding: 0 16px;
+  text-align: left;
+  color: var(--teksti);
+  background: var(--kv, var(--pohja));
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+#valinta-napit button.valittu { border-color: var(--kt); font-weight: 700; }

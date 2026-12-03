@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Pakkauslista</title>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#e3dbf6">
+  <link rel="preload" href="fonts/carlito-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/carlito-700.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- Lähetetään vain sivuston osoite (ei listan tunnusta): Firebase-avain on rajattu tähän sivustoon. -->
+  <meta name="referrer" content="strict-origin">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Pakkauslista">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Pakkauslista</h1>
+    <button id="jaa" type="button" hidden>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Jaa
+    </button>
+  </header>
+
+  <p id="offline" hidden>Ei yhteyttä. Muutokset siirtyvät muille, kun yhteys palaa.</p>
+
+  <main>
+    <section id="aloitus" hidden>
+      <p>Tee pakkauslista ja jaa se linkkinä.</p>
+      <button id="aloita-uusi" type="button">Uusi pakkauslista</button>
+      <p id="versio"></p>
+    </section>
+    <p id="ladataan" class="viesti" hidden>Ladataan listaa…<br>Lista avautuu, kun yhteys toimii.</p>
+
+    <section id="paattynyt" class="viesti" hidden>
+      <p><strong>Lista on päättynyt.</strong><br>Siitä on poistettu kaikki, tai sitä ei ole muokattu 7 päivään.</p>
+      <button id="uusi-lista" type="button">Aloita uusi lista</button>
+    </section>
+
+    <div id="lista"></div>
+  </main>
+
+  <form id="lomake" autocomplete="off">
+    <button id="kohde" type="button" aria-label="Valitse kategoria"></button>
+    <input id="uusi" type="text" placeholder="Uusi tavara" aria-label="Uusi tavara" maxlength="100" enterkeyhint="done">
+    <button id="lisaa" type="submit" aria-label="Lisää">+</button>
+  </form>
+
+  <div id="ilmoitus" role="status" hidden></div>
+
+  <dialog id="kategoriaikkuna" class="ikkuna" aria-labelledby="kategoriaikkuna-otsikko">
+    <form id="kategorialomake" autocomplete="off">
+      <h2 id="kategoriaikkuna-otsikko">Uusi kategoria</h2>
+      <input id="kategorianimi" type="text" placeholder="Esim. Illalla tai Aamulla" aria-label="Kategorian nimi" maxlength="40" enterkeyhint="done">
+      <button id="kategoria-tallenna" type="submit" class="ensisijainen">Tallenna</button>
+      <button id="kategoria-poista" type="button" class="vaarallinen" hidden>Poista kategoria</button>
+      <button id="kategoria-peru" type="button" class="peru">Peruuta</button>
+    </form>
+  </dialog>
+
+  <dialog id="valinta" class="ikkuna" aria-labelledby="valinta-otsikko">
+    <h2 id="valinta-otsikko"></h2>
+    <div id="valinta-napit"></div>
+    <button id="valinta-peru" type="button" class="peru">Peruuta</button>
+  </dialog>
+
+  <dialog id="vahvistus" class="ikkuna" aria-labelledby="vahvistus-teksti">
+    <h2 id="vahvistus-teksti"></h2>
+    <div class="vahvistus-napit">
+      <button id="vahvistus-ok" type="button"></button>
+      <button id="vahvistus-peru" type="button" class="peru">Peruuta</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
